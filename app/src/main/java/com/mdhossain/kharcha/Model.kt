@@ -57,6 +57,14 @@ object Bdt {
         }
     }
 
+    /**
+     * Brand colour for a category, as a raw ARGB int.
+     *
+     * This is a colour VALUE, not a resource ID. Use it directly in
+     * `ColorStateList.valueOf(...)` / `setTextColor(...)`. Passing it to
+     * `ContextCompat.getColor()` throws Resources$NotFoundException.
+     */
+    @androidx.annotation.ColorInt
     fun color(category: String): Int = when (category) {
         "Food" -> 0xFFE87970.toInt()
         "Transport" -> 0xFF5B8DEF.toInt()

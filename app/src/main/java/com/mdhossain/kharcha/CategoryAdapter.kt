@@ -34,7 +34,9 @@ class CategoryAdapter(
     override fun onBindViewHolder(holder: VH, position: Int) {
         val name = items[position]
         val isSelected = name == selected
-        val color = ContextCompat.getColor(holder.itemView.context, Bdt.color(name))
+        // Bdt.color returns a raw ARGB colour int, so it is used directly.
+        // Never pass it to ContextCompat.getColor(), which expects a resource ID.
+        val color = Bdt.color(name)
         holder.letter.text = Bdt.initial(name)
         holder.label.text = name
         holder.root.backgroundTintList = android.content.res.ColorStateList.valueOf(

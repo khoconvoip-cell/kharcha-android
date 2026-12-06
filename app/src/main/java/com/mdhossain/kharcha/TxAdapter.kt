@@ -84,7 +84,7 @@ class TxAdapter(
             is Entry.TxRow -> with(holder as RowHolder) {
                 val tx = entry.tx
                 val income = tx.type == Tx.TYPE_INCOME
-                val c = ContextCompat.getColor(itemView.context, Bdt.color(tx.category))
+                val c = Bdt.color(tx.category)
                 icon.text = Bdt.initial(tx.category)
                 icon.backgroundTintList = android.content.res.ColorStateList.valueOf(c)
                 icon.setTextColor(Color.WHITE)
