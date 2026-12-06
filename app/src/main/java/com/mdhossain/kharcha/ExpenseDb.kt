@@ -30,10 +30,15 @@ class ExpenseDb(context: Context) {
         }
     }
 
-    private val db: SQLiteDatabase = helper.apply { setWriteAheadLoggingEnabled(true) }.writableDatabase
+    private val db: SQLiteDatabase = try {
+        helper.apply { setWriteAheadLoggingEnabled(true) }.writableDatabase
+    } catch (e: Exception) {
+        helper.writableDatabase
+    }
 
     init {
         createSchema(db)
+        healSchema(db)
     }
 
     companion object {
@@ -51,6 +56,22 @@ class ExpenseDb(context: Context) {
                     )
                     db.execSQL("CREATE TABLE IF NOT EXISTS category_budgets (category TEXT PRIMARY KEY, amountPaisa INTEGER NOT NULL)")
                     db.execSQL("CREATE INDEX IF NOT EXISTS idx_exp_date ON expenses(date)")
+        }
+
+        /** Repairs a database whose schema version advanced without all columns. */
+        private fun healSchema(db: SQLiteDatabase) {
+            val columns = HashSet<String>()
+            db.rawQuery("PRAGMA table_info(expenses)", null).use { c ->
+                while (c.moveToNext()) columns += c.getString(1)
+            }
+            if ("type" !in columns) {
+                db.execSQL("ALTER TABLE expenses ADD COLUMN type TEXT NOT NULL DEFAULT 'expense'")
+            }
+            if ("paymentMethod" !in columns) {
+                db.execSQL("ALTER TABLE expenses ADD COLUMN paymentMethod TEXT")
+            }
+            db.execSQL("CREATE TABLE IF NOT EXISTS category_budgets (category TEXT PRIMARY KEY, amountPaisa INTEGER NOT NULL)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS idx_exp_date ON expenses(date)")
         }
     }
 
