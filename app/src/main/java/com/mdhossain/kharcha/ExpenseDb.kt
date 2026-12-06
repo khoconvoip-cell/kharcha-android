@@ -17,9 +17,17 @@ data class ExpenseItem(
 
 class ExpenseDb(context: Context) {
 
-    private val helper = object : SQLiteOpenHelper(context, "kharcha.db", null, 1) {
+    private val helper = object : SQLiteOpenHelper(context, "kharcha.db", null, 2) {
         override fun onCreate(db: SQLiteDatabase) = createSchema(db)
-        override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = createSchema(db)
+        override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+            // v1 -> v2: add columns without dropping any existing rows.
+            if (oldVersion < 2) {
+                db.execSQL("ALTER TABLE expenses ADD COLUMN type TEXT NOT NULL DEFAULT 'expense'")
+                db.execSQL("ALTER TABLE expenses ADD COLUMN paymentMethod TEXT")
+            }
+            db.execSQL("CREATE TABLE IF NOT EXISTS category_budgets (category TEXT PRIMARY KEY, amountPaisa INTEGER NOT NULL)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS idx_exp_date ON expenses(date)")
+        }
     }
 
     private val db: SQLiteDatabase = helper.apply { setWriteAheadLoggingEnabled(true) }.writableDatabase
@@ -37,9 +45,12 @@ class ExpenseDb(context: Context) {
                     amountPaisa INTEGER NOT NULL,
                     category TEXT NOT NULL,
                     note TEXT,
+                    type TEXT NOT NULL DEFAULT 'expense',
+                    paymentMethod TEXT,
                     createdAt INTEGER NOT NULL)"""
-            )
-            db.execSQL("CREATE INDEX IF NOT EXISTS idx_exp_date ON expenses(date)")
+                    )
+                    db.execSQL("CREATE TABLE IF NOT EXISTS category_budgets (category TEXT PRIMARY KEY, amountPaisa INTEGER NOT NULL)")
+                    db.execSQL("CREATE INDEX IF NOT EXISTS idx_exp_date ON expenses(date)")
         }
     }
 
@@ -103,5 +114,88 @@ class ExpenseDb(context: Context) {
             if (c.moveToFirst()) return c.getString(0) to c.getLong(1)
         }
         return null
+    }
+
+    /** All transactions including income, newest first. */
+    fun all(): List<Tx> {
+        val out = ArrayList<Tx>()
+        db.rawQuery(
+            "SELECT id, date, amountPaisa, category, note, paymentMethod, type, createdAt " +
+                "FROM expenses ORDER BY date DESC, createdAt DESC",
+            null
+        ).use { c ->
+            while (c.moveToNext()) {
+                out += Tx(
+                    id = c.getLong(0),
+                    date = c.getString(1),
+                    amountPaisa = c.getLong(2),
+                    category = c.getString(3),
+                    note = c.getString(4)?.takeIf { it.isNotBlank() },
+                    paymentMethod = c.getString(5)?.takeIf { it.isNotBlank() },
+                    type = c.getString(6)?.takeIf { it.isNotBlank() } ?: Tx.TYPE_EXPENSE,
+                    createdAt = c.getLong(7)
+                )
+            }
+        }
+        return out
+    }
+
+    fun insert(tx: Tx): Long {
+        val cv = ContentValues().apply {
+            put("date", tx.date)
+            put("amountPaisa", tx.amountPaisa)
+            put("category", tx.category)
+            put("note", tx.note)
+            put("paymentMethod", tx.paymentMethod)
+            put("type", tx.type)
+            put("createdAt", tx.createdAt)
+        }
+        return db.insert("expenses", null, cv)
+    }
+
+    fun update(tx: Tx) {
+        val cv = ContentValues().apply {
+            put("date", tx.date)
+            put("amountPaisa", tx.amountPaisa)
+            put("category", tx.category)
+            put("note", tx.note)
+            put("paymentMethod", tx.paymentMethod)
+            put("type", tx.type)
+            put("createdAt", tx.createdAt)
+        }
+        db.update("expenses", cv, "id = ?", arrayOf(tx.id.toString()))
+    }
+
+    fun clearAll() { db.delete("expenses", null, null) }
+
+    fun replaceAll(list: List<Tx>) {
+        db.beginTransaction()
+        try {
+            db.delete("expenses", null, null)
+            list.forEach { insert(it) }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    fun categoryBudgets(): Map<String, Long> {
+        val out = HashMap<String, Long>()
+        db.rawQuery("SELECT category, amountPaisa FROM category_budgets", null).use { c ->
+            while (c.moveToNext()) out[c.getString(0)] = c.getLong(1)
+        }
+        return out
+    }
+
+    fun setCategoryBudget(category: String, paisa: Long) {
+        if (paisa <= 0) {
+            db.delete("category_budgets", "category = ?", arrayOf(category))
+        } else {
+            val cv = ContentValues().apply {
+                put("category", category)
+                put("amountPaisa", paisa)
+            }
+            db.insertWithOnConflict("category_budgets", null, cv, SQLiteDatabase.CONFLICT_REPLACE)
+        }
     }
 }

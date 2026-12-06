@@ -84,7 +84,7 @@ class ExpenseAdapter : BaseAdapter() {
                 v.findViewById<TextView>(R.id.note).text = sub
                 v.findViewById<TextView>(R.id.amount).text = Bdt.fmt(i.amountPaisa)
                 val dot = v.findViewById<View>(R.id.dot)
-                dot.backgroundTintList = ColorStateList.valueOf(Bdt.catColor(i.category))
+                dot.backgroundTintList = ColorStateList.valueOf(Bdt.color(i.category))
                 v
             }
         }

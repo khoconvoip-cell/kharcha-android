@@ -1,11 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="bg">#0B1220</color>
-    <color name="card">#161F31</color>
-    <color name="text">#E5E7EB</color>
-    <color name="muted">#8A94A6</color>
-    <color name="accent">#2DD4BF</color>
-    <color name="danger">#F87171</color>
-    <color name="track">#1E293B</color>
-    <color name="icon_bg">#0D3B36</color>
+    <color name="primary">#168568</color>
+    <color name="primary_dark">#0F6B54</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="bg">#F7F8F5</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surface_variant">#F1F5F2</color>
+    <color name="text">#202824</color>
+    <color name="text_secondary">#87918B</color>
+    <color name="expense">#E87970</color>
+    <color name="income">#168568</color>
+    <color name="warning">#E6A23C</color>
+    <color name="divider">#E6EBE7</color>
+    <color name="stroke">#EEF2EF</color>
+    <color name="icon_tint">#168568</color>
+    <color name="chip_bg">#E8F4EF</color>
+    <color name="shadow">#14000000</color>
+    <!-- Legacy aliases so old layouts still resolve -->
+    <color name="card">@color/surface</color>
+    <color name="muted">@color/text_secondary</color>
+    <color name="accent">@color/primary</color>
+    <color name="danger">@color/expense</color>
+    <color name="track">@color/divider</color>
+    <color name="icon_bg">@color/chip_bg</color>
 </resources>
