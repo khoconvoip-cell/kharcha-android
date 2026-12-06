@@ -25,6 +25,16 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
         val grouping = view.findViewById<MaterialSwitch>(R.id.switch_grouping)
         val budgetText = view.findViewById<TextView>(R.id.settings_budget)
         val categoryText = view.findViewById<TextView>(R.id.settings_categories)
+        val versionText = view.findViewById<TextView>(R.id.settings_version)
+
+        // Read from the manifest so the footer cannot drift from the installed build.
+        versionText.text = try {
+            @Suppress("DEPRECATION")
+            val info = ctx.packageManager.getPackageInfo(ctx.packageName, 0)
+            "খরচ Kharcha v${info.versionName} · offline-first · made in Bangladesh"
+        } catch (_: Exception) {
+            "খরচ Kharcha · offline-first · made in Bangladesh"
+        }
 
         themeGroup.check(
             when (Settings.themeSetting(ctx)) {

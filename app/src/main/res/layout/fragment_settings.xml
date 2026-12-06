@@ -254,10 +254,11 @@
                     android:textSize="13sp" />
 
                 <TextView
+                    android:id="@+id/settings_version"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:text="খরচ Kharcha v2.2 · offline-first · made in Bangladesh"
+                    android:text="খরচ Kharcha"
                     android:textColor="@color/text_secondary"
                     android:textSize="11sp" />
             </LinearLayout>
