@@ -10,14 +10,20 @@
         android:id="@+id/pager"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_marginBottom="64dp" />
+        android:layout_marginBottom="88dp" />
 
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottom_nav"
         android:layout_width="match_parent"
-        android:layout_height="64dp"
+        android:layout_height="wrap_content"
         android:layout_gravity="bottom"
         android:background="@color/surface"
+        android:minHeight="72dp"
+        app:itemIconSize="24dp"
+        app:itemIconPadding="8dp"
+        app:itemPaddingTop="6dp"
+        app:itemPaddingBottom="6dp"
+        app:itemMinHeight="72dp"
         app:itemIconTint="@color/nav_tint"
         app:itemTextColor="@color/nav_tint"
         app:itemRippleColor="@color/chip_bg"

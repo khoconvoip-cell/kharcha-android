@@ -3,11 +3,13 @@ package com.mdhossain.kharcha
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.util.Log
 import java.io.File
 
 /**
- * Last-resort crash reporter. Writes the stack trace to app storage and opens
- * a screen where the user can copy it, instead of silently killing the app.
+ * Last-resort crash reporter. Writes the stack trace to app storage, logs it,
+ * and opens a screen where the user can copy or share it instead of silently
+ * killing the app.
  */
 class CrashHandler(private val context: Context) : Thread.UncaughtExceptionHandler {
     private val previous = Thread.getDefaultUncaughtExceptionHandler()
